@@ -9,7 +9,7 @@
 |---|---|
 | _TBD_ | _TBD_ |
 
-**Hosted system:** _link will be added_
+**Hosted system:** https://silivri-arsa-degerleme.streamlit.app
 **Zenodo DOI:** _badge will be added_
 
 > The results of this system are guidance only and are **not** an official appraisal by a licensed valuation expert.

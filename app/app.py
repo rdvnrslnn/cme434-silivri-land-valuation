@@ -75,19 +75,29 @@ def base_map(basemap=True, zoom=11):
     return m
 
 
+STOPS = np.array([[44, 123, 182], [171, 217, 233], [255, 255, 191], [253, 174, 97], [215, 25, 28]], dtype=float)
+
+
+@st.cache_data
+def overlay_image(_v, col, lo, hi, res=0.0012):
+    """Rasterise the grid to an RGBA image (vectorised, cached)."""
+    vals = G[col].to_numpy()
+    t = np.clip((vals - lo) / (hi - lo), 0, 1) * (len(STOPS) - 1)
+    i = np.minimum(t.astype(int), len(STOPS) - 2); f = (t - i)[:, None]
+    rgb = (STOPS[i] * (1 - f) + STOPS[i + 1] * f).astype(np.uint8)
+    nx, ny = int((G.lon.max() - G.lon.min()) / res) + 1, int((G.lat.max() - G.lat.min()) / res) + 1
+    ix = ((G.lon - G.lon.min()) / res).astype(int).clip(0, nx - 1).to_numpy(); iy = ((G.lat.max() - G.lat) / res).astype(int).clip(0, ny - 1).to_numpy()
+    img = np.zeros((ny, nx, 4), dtype=np.uint8)
+    img[iy, ix, :3] = rgb; img[iy, ix, 3] = 190
+    return img
+
+
 def add_index_layer(m, col="index", show=True):
     vals = G[col]
     lo, hi = np.nanpercentile(vals, 2), np.nanpercentile(vals, 98)
     cmap = LinearColormap(["#2c7bb6", "#abd9e9", "#ffffbf", "#fdae61", "#d7191c"], vmin=lo, vmax=hi,
                           caption="Arsa fiyat endeksi (çalışma alanı medyanı = 100)" if col == "index" else "Tahmini TL/m²")
-    # render grid as an image overlay (fast, works without basemap)
-    lon_u, lat_u = np.sort(G.lon.unique()), np.sort(G.lat.unique())
-    res = 0.0012
-    nx, ny = int((G.lon.max() - G.lon.min()) / res) + 1, int((G.lat.max() - G.lat.min()) / res) + 1
-    ix = ((G.lon - G.lon.min()) / res).astype(int).clip(0, nx - 1); iy = ((G.lat.max() - G.lat) / res).astype(int).clip(0, ny - 1)
-    img = np.zeros((ny, nx, 4), dtype=np.uint8)
-    rgba = np.array([tuple(int(cmap(v).lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)) + (190,) for v in np.clip(vals, lo, hi)], dtype=np.uint8)
-    img[iy, ix] = rgba
+    img = overlay_image(V, col, lo, hi)
     folium.raster_layers.ImageOverlay(img, bounds=[[G.lat.min(), G.lon.min()], [G.lat.max(), G.lon.max()]], name=cmap.caption, show=show,
                                       mercator_project=True).add_to(m)
     cmap.add_to(m)
