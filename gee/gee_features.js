@@ -1,0 +1,425 @@
+// CME434 – Silivri arsa değerleme: GEE özellik çıkarma scripti
+// Kullanım: code.earthengine.google.com -> yeni script -> yapıştır -> Run.
+// Çıktılar (Tasks sekmesinden RUN): gee_features.csv (nokta özellikleri) ve backend için raster katmanları (GeoTIFF).
+
+// 1) Çalışma alanı: Silivri ilçesi (FAO GAUL level 2)
+var aoi = ee.FeatureCollection('FAO/GAUL/2015/level2')
+  .filter(ee.Filter.eq('ADM2_NAME', 'Silivri')).geometry();
+Map.centerObject(aoi, 11);
+Map.addLayer(ee.Image().paint(aoi, 0, 2), {palette: 'red'}, 'Silivri sınırı');
+
+// 2) İlan noktaları
+var points = ee.FeatureCollection([
+  ee.Feature(ee.Geometry.Point([28.300857,41.136338]),{ilan_no:'P001'}),
+  ee.Feature(ee.Geometry.Point([28.322871,41.205998]),{ilan_no:'P002'}),
+  ee.Feature(ee.Geometry.Point([28.349941,41.217361]),{ilan_no:'P003'}),
+  ee.Feature(ee.Geometry.Point([28.356696,41.217967]),{ilan_no:'P004'}),
+  ee.Feature(ee.Geometry.Point([28.332042,41.18315]),{ilan_no:'P005'}),
+  ee.Feature(ee.Geometry.Point([28.336824,41.183265]),{ilan_no:'P006'}),
+  ee.Feature(ee.Geometry.Point([28.333383,41.176655]),{ilan_no:'P007'}),
+  ee.Feature(ee.Geometry.Point([28.347752,41.206394]),{ilan_no:'P008'}),
+  ee.Feature(ee.Geometry.Point([28.326643,41.192597]),{ilan_no:'P009'}),
+  ee.Feature(ee.Geometry.Point([28.331155,41.187417]),{ilan_no:'P010'}),
+  ee.Feature(ee.Geometry.Point([28.310302,41.2347]),{ilan_no:'P011'}),
+  ee.Feature(ee.Geometry.Point([28.319562,41.211823]),{ilan_no:'P012'}),
+  ee.Feature(ee.Geometry.Point([28.313388,41.232695]),{ilan_no:'P013'}),
+  ee.Feature(ee.Geometry.Point([28.307422,41.212265]),{ilan_no:'P014'}),
+  ee.Feature(ee.Geometry.Point([28.296564,41.225553]),{ilan_no:'P015'}),
+  ee.Feature(ee.Geometry.Point([28.313938,41.216615]),{ilan_no:'P016'}),
+  ee.Feature(ee.Geometry.Point([28.311926,41.22687]),{ilan_no:'P017'}),
+  ee.Feature(ee.Geometry.Point([28.090432,41.227993]),{ilan_no:'P018'}),
+  ee.Feature(ee.Geometry.Point([28.098096,41.231204]),{ilan_no:'P019'}),
+  ee.Feature(ee.Geometry.Point([28.09213,41.226079]),{ilan_no:'P020'}),
+  ee.Feature(ee.Geometry.Point([28.102609,41.251698]),{ilan_no:'P021'}),
+  ee.Feature(ee.Geometry.Point([28.092786,41.224573]),{ilan_no:'P022'}),
+  ee.Feature(ee.Geometry.Point([28.090186,41.221086]),{ilan_no:'P023'}),
+  ee.Feature(ee.Geometry.Point([28.172183,41.173745]),{ilan_no:'P024'}),
+  ee.Feature(ee.Geometry.Point([28.179541,41.181831]),{ilan_no:'P025'}),
+  ee.Feature(ee.Geometry.Point([28.267047,41.330023]),{ilan_no:'P026'}),
+  ee.Feature(ee.Geometry.Point([28.243176,41.308558]),{ilan_no:'P027'}),
+  ee.Feature(ee.Geometry.Point([28.236965,41.315077]),{ilan_no:'P028'}),
+  ee.Feature(ee.Geometry.Point([28.23837,41.309329]),{ilan_no:'P029'}),
+  ee.Feature(ee.Geometry.Point([28.24455,41.320885]),{ilan_no:'P030'}),
+  ee.Feature(ee.Geometry.Point([28.232532,41.321788]),{ilan_no:'P031'}),
+  ee.Feature(ee.Geometry.Point([28.245568,41.304178]),{ilan_no:'P032'}),
+  ee.Feature(ee.Geometry.Point([28.233562,41.295581]),{ilan_no:'P033'}),
+  ee.Feature(ee.Geometry.Point([28.226664,41.276359]),{ilan_no:'P034'}),
+  ee.Feature(ee.Geometry.Point([28.238454,41.310286]),{ilan_no:'P035'}),
+  ee.Feature(ee.Geometry.Point([28.238573,41.303113]),{ilan_no:'P036'}),
+  ee.Feature(ee.Geometry.Point([28.236125,41.295655]),{ilan_no:'P037'}),
+  ee.Feature(ee.Geometry.Point([28.231408,41.289886]),{ilan_no:'P038'}),
+  ee.Feature(ee.Geometry.Point([28.243557,41.311146]),{ilan_no:'P039'}),
+  ee.Feature(ee.Geometry.Point([28.240771,41.300956]),{ilan_no:'P040'}),
+  ee.Feature(ee.Geometry.Point([28.241992,41.309666]),{ilan_no:'P041'}),
+  ee.Feature(ee.Geometry.Point([28.242078,41.30355]),{ilan_no:'P042'}),
+  ee.Feature(ee.Geometry.Point([28.24938,41.322379]),{ilan_no:'P043'}),
+  ee.Feature(ee.Geometry.Point([28.23809,41.308431]),{ilan_no:'P044'}),
+  ee.Feature(ee.Geometry.Point([28.259545,41.324651]),{ilan_no:'P045'}),
+  ee.Feature(ee.Geometry.Point([28.240372,41.306453]),{ilan_no:'P046'}),
+  ee.Feature(ee.Geometry.Point([28.20526,41.281077]),{ilan_no:'P047'}),
+  ee.Feature(ee.Geometry.Point([28.177748,41.317904]),{ilan_no:'P048'}),
+  ee.Feature(ee.Geometry.Point([28.178859,41.324097]),{ilan_no:'P049'}),
+  ee.Feature(ee.Geometry.Point([28.19061,41.303719]),{ilan_no:'P050'}),
+  ee.Feature(ee.Geometry.Point([28.167438,41.340998]),{ilan_no:'P051'}),
+  ee.Feature(ee.Geometry.Point([28.17959,41.31137]),{ilan_no:'P052'}),
+  ee.Feature(ee.Geometry.Point([28.172929,41.307245]),{ilan_no:'P053'}),
+  ee.Feature(ee.Geometry.Point([28.172808,41.316652]),{ilan_no:'P054'}),
+  ee.Feature(ee.Geometry.Point([28.1769,41.316504]),{ilan_no:'P055'}),
+  ee.Feature(ee.Geometry.Point([28.170562,41.308918]),{ilan_no:'P056'}),
+  ee.Feature(ee.Geometry.Point([28.177566,41.318405]),{ilan_no:'P057'}),
+  ee.Feature(ee.Geometry.Point([28.295548,41.221857]),{ilan_no:'P058'}),
+  ee.Feature(ee.Geometry.Point([28.302815,41.229504]),{ilan_no:'P059'}),
+  ee.Feature(ee.Geometry.Point([28.311561,41.231321]),{ilan_no:'P060'}),
+  ee.Feature(ee.Geometry.Point([28.3145475,41.227674]),{ilan_no:'P061'}),
+  ee.Feature(ee.Geometry.Point([28.302444,41.223772]),{ilan_no:'P062'}),
+  ee.Feature(ee.Geometry.Point([28.317192,41.210928]),{ilan_no:'P063'}),
+  ee.Feature(ee.Geometry.Point([28.313401,41.212233]),{ilan_no:'P064'}),
+  ee.Feature(ee.Geometry.Point([28.306093,41.213769]),{ilan_no:'P065'}),
+  ee.Feature(ee.Geometry.Point([28.308739,41.226471]),{ilan_no:'P066'}),
+  ee.Feature(ee.Geometry.Point([28.322943,41.225396]),{ilan_no:'P067'}),
+  ee.Feature(ee.Geometry.Point([28.303574,41.207069]),{ilan_no:'P068'}),
+  ee.Feature(ee.Geometry.Point([28.299999,41.22522]),{ilan_no:'P069'}),
+  ee.Feature(ee.Geometry.Point([28.155858,41.149945]),{ilan_no:'P070'}),
+  ee.Feature(ee.Geometry.Point([28.157718,41.17429]),{ilan_no:'P071'}),
+  ee.Feature(ee.Geometry.Point([28.190391,41.141926]),{ilan_no:'P072'}),
+  ee.Feature(ee.Geometry.Point([28.159093,41.168697]),{ilan_no:'P073'}),
+  ee.Feature(ee.Geometry.Point([28.180456,41.143038]),{ilan_no:'P074'}),
+  ee.Feature(ee.Geometry.Point([28.143587,41.159639]),{ilan_no:'P075'}),
+  ee.Feature(ee.Geometry.Point([28.163481,41.158404]),{ilan_no:'P076'}),
+  ee.Feature(ee.Geometry.Point([28.16171,41.148204]),{ilan_no:'P077'}),
+  ee.Feature(ee.Geometry.Point([28.163368,41.16297]),{ilan_no:'P078'}),
+  ee.Feature(ee.Geometry.Point([28.153861,41.151419]),{ilan_no:'P079'}),
+  ee.Feature(ee.Geometry.Point([28.173861,41.147156]),{ilan_no:'P080'}),
+  ee.Feature(ee.Geometry.Point([28.170186,41.130871]),{ilan_no:'P081'}),
+  ee.Feature(ee.Geometry.Point([28.166586,41.145309]),{ilan_no:'P082'}),
+  ee.Feature(ee.Geometry.Point([28.153888,41.153355]),{ilan_no:'P083'}),
+  ee.Feature(ee.Geometry.Point([28.152717,41.174861]),{ilan_no:'P084'}),
+  ee.Feature(ee.Geometry.Point([28.144166,41.159756]),{ilan_no:'P085'}),
+  ee.Feature(ee.Geometry.Point([28.180468,41.142915]),{ilan_no:'P086'}),
+  ee.Feature(ee.Geometry.Point([28.161357,41.153579]),{ilan_no:'P087'}),
+  ee.Feature(ee.Geometry.Point([28.170519,41.164814]),{ilan_no:'P088'}),
+  ee.Feature(ee.Geometry.Point([28.140064,41.16623]),{ilan_no:'P089'}),
+  ee.Feature(ee.Geometry.Point([28.165775,41.157007]),{ilan_no:'P090'}),
+  ee.Feature(ee.Geometry.Point([28.165168,41.128743]),{ilan_no:'P091'}),
+  ee.Feature(ee.Geometry.Point([28.170513,41.131965]),{ilan_no:'P092'}),
+  ee.Feature(ee.Geometry.Point([28.183537,41.142306]),{ilan_no:'P093'}),
+  ee.Feature(ee.Geometry.Point([28.155647,41.147018]),{ilan_no:'P094'}),
+  ee.Feature(ee.Geometry.Point([28.152298,41.150531]),{ilan_no:'P095'}),
+  ee.Feature(ee.Geometry.Point([28.136109,41.154192]),{ilan_no:'P096'}),
+  ee.Feature(ee.Geometry.Point([28.156454,41.160385]),{ilan_no:'P097'}),
+  ee.Feature(ee.Geometry.Point([28.170275,41.164565]),{ilan_no:'P098'}),
+  ee.Feature(ee.Geometry.Point([28.156889,41.147192]),{ilan_no:'P099'}),
+  ee.Feature(ee.Geometry.Point([28.154652,41.152713]),{ilan_no:'P100'}),
+  ee.Feature(ee.Geometry.Point([28.253443,41.186237]),{ilan_no:'P101'}),
+  ee.Feature(ee.Geometry.Point([28.251051,41.173887]),{ilan_no:'P102'}),
+  ee.Feature(ee.Geometry.Point([28.262255,41.209249]),{ilan_no:'P103'}),
+  ee.Feature(ee.Geometry.Point([28.260955,41.186155]),{ilan_no:'P104'}),
+  ee.Feature(ee.Geometry.Point([28.247004,41.20853]),{ilan_no:'P105'}),
+  ee.Feature(ee.Geometry.Point([28.255189,41.182597]),{ilan_no:'P106'}),
+  ee.Feature(ee.Geometry.Point([28.247362,41.190847]),{ilan_no:'P107'}),
+  ee.Feature(ee.Geometry.Point([28.259018,41.197129]),{ilan_no:'P108'}),
+  ee.Feature(ee.Geometry.Point([28.253565,41.199498]),{ilan_no:'P109'}),
+  ee.Feature(ee.Geometry.Point([28.23609,41.199168]),{ilan_no:'P110'}),
+  ee.Feature(ee.Geometry.Point([28.241265,41.193734]),{ilan_no:'P111'}),
+  ee.Feature(ee.Geometry.Point([28.258332,41.197763]),{ilan_no:'P112'}),
+  ee.Feature(ee.Geometry.Point([28.248072,41.199138]),{ilan_no:'P113'}),
+  ee.Feature(ee.Geometry.Point([28.270545,41.173553]),{ilan_no:'P114'}),
+  ee.Feature(ee.Geometry.Point([28.263513,41.181331]),{ilan_no:'P115'}),
+  ee.Feature(ee.Geometry.Point([28.259064,41.203459]),{ilan_no:'P116'}),
+  ee.Feature(ee.Geometry.Point([28.260756,41.186577]),{ilan_no:'P117'}),
+  ee.Feature(ee.Geometry.Point([28.244297,41.207959]),{ilan_no:'P118'}),
+  ee.Feature(ee.Geometry.Point([28.246207,41.196045]),{ilan_no:'P119'}),
+  ee.Feature(ee.Geometry.Point([28.273478,41.203633]),{ilan_no:'P120'}),
+  ee.Feature(ee.Geometry.Point([28.245829,41.189582]),{ilan_no:'P121'}),
+  ee.Feature(ee.Geometry.Point([28.262314,41.205234]),{ilan_no:'P122'}),
+  ee.Feature(ee.Geometry.Point([28.262492,41.199566]),{ilan_no:'P123'}),
+  ee.Feature(ee.Geometry.Point([28.258928,41.214773]),{ilan_no:'P124'}),
+  ee.Feature(ee.Geometry.Point([28.245192,41.208885]),{ilan_no:'P125'}),
+  ee.Feature(ee.Geometry.Point([28.274436,41.186649]),{ilan_no:'P126'}),
+  ee.Feature(ee.Geometry.Point([28.26327,41.202209]),{ilan_no:'P127'}),
+  ee.Feature(ee.Geometry.Point([28.261515,41.207503]),{ilan_no:'P128'}),
+  ee.Feature(ee.Geometry.Point([28.263155,41.195163]),{ilan_no:'P129'}),
+  ee.Feature(ee.Geometry.Point([28.26457,41.193212]),{ilan_no:'P130'}),
+  ee.Feature(ee.Geometry.Point([28.252053,41.202204]),{ilan_no:'P131'}),
+  ee.Feature(ee.Geometry.Point([28.241857,41.153805]),{ilan_no:'P132'}),
+  ee.Feature(ee.Geometry.Point([28.237186,41.149747]),{ilan_no:'P133'}),
+  ee.Feature(ee.Geometry.Point([28.218885,41.17389]),{ilan_no:'P134'}),
+  ee.Feature(ee.Geometry.Point([28.269215,41.147497]),{ilan_no:'P135'}),
+  ee.Feature(ee.Geometry.Point([28.232999,41.148977]),{ilan_no:'P136'}),
+  ee.Feature(ee.Geometry.Point([28.233374,41.160384]),{ilan_no:'P137'}),
+  ee.Feature(ee.Geometry.Point([28.273429,41.153343]),{ilan_no:'P138'}),
+  ee.Feature(ee.Geometry.Point([28.248909,41.154442]),{ilan_no:'P139'}),
+  ee.Feature(ee.Geometry.Point([28.240951,41.149369]),{ilan_no:'P140'}),
+  ee.Feature(ee.Geometry.Point([28.218455,41.15994]),{ilan_no:'P141'}),
+  ee.Feature(ee.Geometry.Point([28.270845,41.147533]),{ilan_no:'P142'}),
+  ee.Feature(ee.Geometry.Point([28.278136,41.153441]),{ilan_no:'P143'}),
+  ee.Feature(ee.Geometry.Point([28.234314,41.148789]),{ilan_no:'P144'}),
+  ee.Feature(ee.Geometry.Point([28.282866,41.156925]),{ilan_no:'P145'}),
+  ee.Feature(ee.Geometry.Point([28.237694,41.1508]),{ilan_no:'P146'}),
+  ee.Feature(ee.Geometry.Point([28.233195,41.160959]),{ilan_no:'P147'}),
+  ee.Feature(ee.Geometry.Point([28.231907,41.169233]),{ilan_no:'P148'}),
+  ee.Feature(ee.Geometry.Point([28.249531,41.160304]),{ilan_no:'P149'}),
+  ee.Feature(ee.Geometry.Point([28.288246,41.148648]),{ilan_no:'P150'}),
+  ee.Feature(ee.Geometry.Point([28.213658,41.18105]),{ilan_no:'P151'}),
+  ee.Feature(ee.Geometry.Point([28.25034,41.154465]),{ilan_no:'P152'}),
+  ee.Feature(ee.Geometry.Point([28.239979,41.130949]),{ilan_no:'P153'}),
+  ee.Feature(ee.Geometry.Point([28.238263,41.154472]),{ilan_no:'P154'}),
+  ee.Feature(ee.Geometry.Point([28.296368,41.147075]),{ilan_no:'P155'}),
+  ee.Feature(ee.Geometry.Point([28.26255,41.143012]),{ilan_no:'P156'}),
+  ee.Feature(ee.Geometry.Point([28.247903,41.144151]),{ilan_no:'P157'}),
+  ee.Feature(ee.Geometry.Point([28.239801,41.175861]),{ilan_no:'P158'}),
+  ee.Feature(ee.Geometry.Point([28.234312,41.148827]),{ilan_no:'P159'}),
+  ee.Feature(ee.Geometry.Point([28.234246,41.148843]),{ilan_no:'P160'}),
+  ee.Feature(ee.Geometry.Point([28.211742,41.170458]),{ilan_no:'P161'}),
+  ee.Feature(ee.Geometry.Point([28.283074,41.156498]),{ilan_no:'P162'}),
+  ee.Feature(ee.Geometry.Point([28.233317,41.160466]),{ilan_no:'P163'}),
+  ee.Feature(ee.Geometry.Point([28.094305,41.149937]),{ilan_no:'P164'}),
+  ee.Feature(ee.Geometry.Point([28.108134,41.126303]),{ilan_no:'P165'}),
+  ee.Feature(ee.Geometry.Point([28.108694,41.093494]),{ilan_no:'P166'}),
+  ee.Feature(ee.Geometry.Point([28.117736,41.076422]),{ilan_no:'P167'}),
+  ee.Feature(ee.Geometry.Point([28.118138,41.105234]),{ilan_no:'P168'}),
+  ee.Feature(ee.Geometry.Point([28.12188,41.092939]),{ilan_no:'P169'}),
+  ee.Feature(ee.Geometry.Point([28.09515,41.133778]),{ilan_no:'P170'}),
+  ee.Feature(ee.Geometry.Point([28.110946,41.148664]),{ilan_no:'P171'}),
+  ee.Feature(ee.Geometry.Point([28.098143,41.11419]),{ilan_no:'P172'}),
+  ee.Feature(ee.Geometry.Point([28.10939,41.130521]),{ilan_no:'P173'}),
+  ee.Feature(ee.Geometry.Point([28.119248,41.105504]),{ilan_no:'P174'}),
+  ee.Feature(ee.Geometry.Point([28.106093,41.151182]),{ilan_no:'P175'}),
+  ee.Feature(ee.Geometry.Point([28.108834,41.112208]),{ilan_no:'P176'}),
+  ee.Feature(ee.Geometry.Point([28.120919,41.097575]),{ilan_no:'P177'}),
+  ee.Feature(ee.Geometry.Point([28.120223,41.108934]),{ilan_no:'P178'}),
+  ee.Feature(ee.Geometry.Point([28.105026,41.144951]),{ilan_no:'P179'}),
+  ee.Feature(ee.Geometry.Point([28.111904,41.145932]),{ilan_no:'P180'}),
+  ee.Feature(ee.Geometry.Point([28.088538,41.145675]),{ilan_no:'P181'}),
+  ee.Feature(ee.Geometry.Point([28.116943,41.114491]),{ilan_no:'P182'}),
+  ee.Feature(ee.Geometry.Point([28.115862,41.109884]),{ilan_no:'P183'}),
+  ee.Feature(ee.Geometry.Point([28.10964,41.098666]),{ilan_no:'P184'}),
+  ee.Feature(ee.Geometry.Point([28.114361,41.106902]),{ilan_no:'P185'}),
+  ee.Feature(ee.Geometry.Point([28.11624949,41.10705059]),{ilan_no:'P186'}),
+  ee.Feature(ee.Geometry.Point([28.10947,41.11841]),{ilan_no:'P187'}),
+  ee.Feature(ee.Geometry.Point([28.126801,41.089464]),{ilan_no:'P188'}),
+  ee.Feature(ee.Geometry.Point([28.09263,41.130094]),{ilan_no:'P189'}),
+  ee.Feature(ee.Geometry.Point([28.111192,41.103322]),{ilan_no:'P190'}),
+  ee.Feature(ee.Geometry.Point([28.122314,41.105862]),{ilan_no:'P191'}),
+  ee.Feature(ee.Geometry.Point([28.111307,41.112084]),{ilan_no:'P192'}),
+  ee.Feature(ee.Geometry.Point([28.129198,41.09942]),{ilan_no:'P193'}),
+  ee.Feature(ee.Geometry.Point([28.081669,41.261557]),{ilan_no:'P194'}),
+  ee.Feature(ee.Geometry.Point([28.126913,41.285012]),{ilan_no:'P195'}),
+  ee.Feature(ee.Geometry.Point([28.152182,41.285017]),{ilan_no:'P196'}),
+  ee.Feature(ee.Geometry.Point([28.124958,41.283798]),{ilan_no:'P197'}),
+  ee.Feature(ee.Geometry.Point([28.149838,41.273745]),{ilan_no:'P198'}),
+  ee.Feature(ee.Geometry.Point([28.058654,41.269856]),{ilan_no:'P199'}),
+  ee.Feature(ee.Geometry.Point([28.094251,41.273268]),{ilan_no:'P200'}),
+  ee.Feature(ee.Geometry.Point([28.113589,41.259486]),{ilan_no:'P201'}),
+  ee.Feature(ee.Geometry.Point([28.083009,41.266891]),{ilan_no:'P202'}),
+  ee.Feature(ee.Geometry.Point([28.135812,41.266928]),{ilan_no:'P203'}),
+  ee.Feature(ee.Geometry.Point([28.144459,41.281404]),{ilan_no:'P204'}),
+  ee.Feature(ee.Geometry.Point([28.139449,41.28003]),{ilan_no:'P205'}),
+  ee.Feature(ee.Geometry.Point([28.08276,41.266548]),{ilan_no:'P206'}),
+  ee.Feature(ee.Geometry.Point([28.160603,41.278202]),{ilan_no:'P207'}),
+  ee.Feature(ee.Geometry.Point([28.07588,41.275534]),{ilan_no:'P208'}),
+  ee.Feature(ee.Geometry.Point([28.063381,41.266119]),{ilan_no:'P209'}),
+  ee.Feature(ee.Geometry.Point([28.071604,41.26915]),{ilan_no:'P210'}),
+  ee.Feature(ee.Geometry.Point([28.091764,41.266219]),{ilan_no:'P211'}),
+  ee.Feature(ee.Geometry.Point([28.109927,41.283881]),{ilan_no:'P212'}),
+  ee.Feature(ee.Geometry.Point([28.093302,41.279003]),{ilan_no:'P213'}),
+  ee.Feature(ee.Geometry.Point([28.154385,41.278423]),{ilan_no:'P214'}),
+  ee.Feature(ee.Geometry.Point([28.161476,41.26814]),{ilan_no:'P215'}),
+  ee.Feature(ee.Geometry.Point([28.076528,41.278633]),{ilan_no:'P216'}),
+  ee.Feature(ee.Geometry.Point([28.160577,41.28507]),{ilan_no:'P217'}),
+  ee.Feature(ee.Geometry.Point([28.080013,41.263847]),{ilan_no:'P218'}),
+  ee.Feature(ee.Geometry.Point([28.078388,41.285876]),{ilan_no:'P219'}),
+  ee.Feature(ee.Geometry.Point([28.148333,41.288168]),{ilan_no:'P220'}),
+  ee.Feature(ee.Geometry.Point([28.078836,41.282559]),{ilan_no:'P221'}),
+  ee.Feature(ee.Geometry.Point([28.122306,41.297379]),{ilan_no:'P222'}),
+  ee.Feature(ee.Geometry.Point([28.12332,41.300127]),{ilan_no:'P223'}),
+  ee.Feature(ee.Geometry.Point([28.092715,41.279074]),{ilan_no:'P224'}),
+  ee.Feature(ee.Geometry.Point([28.144593,41.282216]),{ilan_no:'P225'}),
+  ee.Feature(ee.Geometry.Point([28.125006,41.290073]),{ilan_no:'P226'}),
+  ee.Feature(ee.Geometry.Point([28.125789,41.291988]),{ilan_no:'P227'}),
+  ee.Feature(ee.Geometry.Point([28.094007,41.267902]),{ilan_no:'P228'}),
+  ee.Feature(ee.Geometry.Point([28.207691,41.207153]),{ilan_no:'P229'}),
+  ee.Feature(ee.Geometry.Point([28.203644,41.214155]),{ilan_no:'P230'}),
+  ee.Feature(ee.Geometry.Point([28.214057,41.220324]),{ilan_no:'P231'}),
+  ee.Feature(ee.Geometry.Point([28.213598,41.185975]),{ilan_no:'P232'}),
+  ee.Feature(ee.Geometry.Point([28.187421,41.21666]),{ilan_no:'P233'}),
+  ee.Feature(ee.Geometry.Point([28.214729,41.214006]),{ilan_no:'P234'}),
+  ee.Feature(ee.Geometry.Point([28.20517,41.207501]),{ilan_no:'P235'}),
+  ee.Feature(ee.Geometry.Point([28.196175,41.222665]),{ilan_no:'P236'}),
+  ee.Feature(ee.Geometry.Point([28.211557,41.224412]),{ilan_no:'P237'}),
+  ee.Feature(ee.Geometry.Point([28.190033,41.213134]),{ilan_no:'P238'}),
+  ee.Feature(ee.Geometry.Point([28.195247,41.210441]),{ilan_no:'P239'}),
+  ee.Feature(ee.Geometry.Point([28.203292,41.214714]),{ilan_no:'P240'}),
+  ee.Feature(ee.Geometry.Point([28.213395,41.20675]),{ilan_no:'P241'}),
+  ee.Feature(ee.Geometry.Point([28.210152,41.201517]),{ilan_no:'P242'}),
+  ee.Feature(ee.Geometry.Point([28.2052,41.227603]),{ilan_no:'P243'}),
+  ee.Feature(ee.Geometry.Point([28.197065,41.223615]),{ilan_no:'P244'}),
+  ee.Feature(ee.Geometry.Point([28.220154,41.198304]),{ilan_no:'P245'}),
+  ee.Feature(ee.Geometry.Point([28.213174,41.206109]),{ilan_no:'P246'}),
+  ee.Feature(ee.Geometry.Point([28.193696,41.209301]),{ilan_no:'P247'}),
+  ee.Feature(ee.Geometry.Point([28.215742,41.226914]),{ilan_no:'P248'}),
+  ee.Feature(ee.Geometry.Point([28.19326,41.2282]),{ilan_no:'P249'}),
+  ee.Feature(ee.Geometry.Point([28.209975,41.223513]),{ilan_no:'P250'}),
+  ee.Feature(ee.Geometry.Point([28.211835,41.224376]),{ilan_no:'P251'}),
+  ee.Feature(ee.Geometry.Point([28.212471,41.204575]),{ilan_no:'P252'}),
+  ee.Feature(ee.Geometry.Point([28.212351,41.198576]),{ilan_no:'P253'}),
+  ee.Feature(ee.Geometry.Point([28.209761,41.22877]),{ilan_no:'P254'}),
+  ee.Feature(ee.Geometry.Point([28.213082,41.22034]),{ilan_no:'P255'}),
+  ee.Feature(ee.Geometry.Point([28.208609,41.220117]),{ilan_no:'P256'}),
+  ee.Feature(ee.Geometry.Point([28.215994,41.224627]),{ilan_no:'P257'}),
+  ee.Feature(ee.Geometry.Point([28.207429,41.223241]),{ilan_no:'P258'}),
+  ee.Feature(ee.Geometry.Point([28.19335,41.228252]),{ilan_no:'P259'}),
+  ee.Feature(ee.Geometry.Point([28.213584,41.198155]),{ilan_no:'P260'}),
+  ee.Feature(ee.Geometry.Point([28.219154,41.199249]),{ilan_no:'P261'}),
+  ee.Feature(ee.Geometry.Point([28.198366,41.216292]),{ilan_no:'P262'}),
+  ee.Feature(ee.Geometry.Point([28.202285,41.223961]),{ilan_no:'P263'}),
+  ee.Feature(ee.Geometry.Point([28.200962,41.158948]),{ilan_no:'P264'}),
+  ee.Feature(ee.Geometry.Point([28.19378,41.190366]),{ilan_no:'P265'}),
+  ee.Feature(ee.Geometry.Point([28.183131,41.151709]),{ilan_no:'P266'}),
+  ee.Feature(ee.Geometry.Point([28.19469,41.190428]),{ilan_no:'P267'}),
+  ee.Feature(ee.Geometry.Point([28.182014,41.15857]),{ilan_no:'P268'}),
+  ee.Feature(ee.Geometry.Point([28.205814,41.18777]),{ilan_no:'P269'}),
+  ee.Feature(ee.Geometry.Point([28.190279,41.171383]),{ilan_no:'P270'}),
+  ee.Feature(ee.Geometry.Point([28.189075,41.168673]),{ilan_no:'P271'}),
+  ee.Feature(ee.Geometry.Point([28.178064,41.186454]),{ilan_no:'P272'}),
+  ee.Feature(ee.Geometry.Point([28.172298,41.211267]),{ilan_no:'P273'}),
+  ee.Feature(ee.Geometry.Point([28.171438,41.17409]),{ilan_no:'P274'}),
+  ee.Feature(ee.Geometry.Point([28.194634,41.158154]),{ilan_no:'P275'}),
+  ee.Feature(ee.Geometry.Point([28.170964,41.177593]),{ilan_no:'P276'}),
+  ee.Feature(ee.Geometry.Point([28.187759,41.175067]),{ilan_no:'P277'}),
+  ee.Feature(ee.Geometry.Point([28.189861,41.176158]),{ilan_no:'P278'}),
+  ee.Feature(ee.Geometry.Point([28.179533,41.16365]),{ilan_no:'P279'}),
+  ee.Feature(ee.Geometry.Point([28.190151,41.158314]),{ilan_no:'P280'}),
+  ee.Feature(ee.Geometry.Point([28.191113,41.161938]),{ilan_no:'P281'}),
+  ee.Feature(ee.Geometry.Point([28.192997,41.159035]),{ilan_no:'P282'}),
+  ee.Feature(ee.Geometry.Point([28.187488,41.185825]),{ilan_no:'P283'}),
+  ee.Feature(ee.Geometry.Point([28.187549,41.180228]),{ilan_no:'P284'}),
+  ee.Feature(ee.Geometry.Point([28.187794,41.174599]),{ilan_no:'P285'}),
+  ee.Feature(ee.Geometry.Point([28.181964,41.176758]),{ilan_no:'P286'}),
+  ee.Feature(ee.Geometry.Point([28.189686,41.17652]),{ilan_no:'P287'}),
+  ee.Feature(ee.Geometry.Point([28.189614,41.185403]),{ilan_no:'P288'}),
+  ee.Feature(ee.Geometry.Point([28.184173,41.176985]),{ilan_no:'P289'}),
+  ee.Feature(ee.Geometry.Point([28.1709,41.174795]),{ilan_no:'P290'}),
+  ee.Feature(ee.Geometry.Point([28.187935,41.154958]),{ilan_no:'P291'}),
+  ee.Feature(ee.Geometry.Point([28.182739,41.153275]),{ilan_no:'P292'}),
+  ee.Feature(ee.Geometry.Point([28.184278,41.157286]),{ilan_no:'P293'}),
+  ee.Feature(ee.Geometry.Point([28.190086,41.172016]),{ilan_no:'P294'}),
+  ee.Feature(ee.Geometry.Point([28.182329,41.160101]),{ilan_no:'P295'}),
+  ee.Feature(ee.Geometry.Point([28.185365,41.160377]),{ilan_no:'P296'}),
+  ee.Feature(ee.Geometry.Point([28.184687,41.16105]),{ilan_no:'P297'}),
+  ee.Feature(ee.Geometry.Point([28.083508,41.223018]),{ilan_no:'P298'}),
+  ee.Feature(ee.Geometry.Point([28.096152,41.25487]),{ilan_no:'P299'}),
+  ee.Feature(ee.Geometry.Point([28.110555,41.233114]),{ilan_no:'P300'}),
+  ee.Feature(ee.Geometry.Point([28.098178,41.235702]),{ilan_no:'P301'}),
+  ee.Feature(ee.Geometry.Point([28.083212,41.2234]),{ilan_no:'P302'}),
+  ee.Feature(ee.Geometry.Point([28.116598,41.232904]),{ilan_no:'P303'}),
+  ee.Feature(ee.Geometry.Point([28.098774,41.221233]),{ilan_no:'P304'}),
+  ee.Feature(ee.Geometry.Point([28.090612,41.227102]),{ilan_no:'P305'}),
+  ee.Feature(ee.Geometry.Point([28.116484,41.235349]),{ilan_no:'P306'}),
+  ee.Feature(ee.Geometry.Point([28.088162,41.222067]),{ilan_no:'P307'}),
+  ee.Feature(ee.Geometry.Point([28.095998,41.253173]),{ilan_no:'P308'}),
+  ee.Feature(ee.Geometry.Point([28.113458,41.239958]),{ilan_no:'P309'}),
+  ee.Feature(ee.Geometry.Point([28.082848,41.223456]),{ilan_no:'P310'}),
+  ee.Feature(ee.Geometry.Point([28.106523,41.20981]),{ilan_no:'P311'}),
+  ee.Feature(ee.Geometry.Point([28.112818,41.226384]),{ilan_no:'P312'}),
+  ee.Feature(ee.Geometry.Point([28.104883,41.23628]),{ilan_no:'P313'}),
+  ee.Feature(ee.Geometry.Point([28.113365,41.227331]),{ilan_no:'P314'}),
+  ee.Feature(ee.Geometry.Point([28.11134,41.239406]),{ilan_no:'P315'}),
+  ee.Feature(ee.Geometry.Point([28.103512,41.242241]),{ilan_no:'P316'}),
+  ee.Feature(ee.Geometry.Point([28.117647,41.236578]),{ilan_no:'P317'}),
+  ee.Feature(ee.Geometry.Point([28.350202,41.176875]),{ilan_no:'P318'}),
+  ee.Feature(ee.Geometry.Point([28.339128,41.221497]),{ilan_no:'P319'}),
+  ee.Feature(ee.Geometry.Point([28.314886,41.177257]),{ilan_no:'P320'}),
+  ee.Feature(ee.Geometry.Point([28.304275,41.199646]),{ilan_no:'P321'}),
+  ee.Feature(ee.Geometry.Point([28.334356,41.185728]),{ilan_no:'P322'}),
+  ee.Feature(ee.Geometry.Point([28.333072,41.190779]),{ilan_no:'P323'}),
+  ee.Feature(ee.Geometry.Point([28.338964,41.221954]),{ilan_no:'P324'}),
+  ee.Feature(ee.Geometry.Point([28.323124,41.181151]),{ilan_no:'P325'}),
+  ee.Feature(ee.Geometry.Point([28.341089,41.201665]),{ilan_no:'P326'}),
+  ee.Feature(ee.Geometry.Point([28.333727,41.1989]),{ilan_no:'P327'}),
+  ee.Feature(ee.Geometry.Point([28.348153,41.215821]),{ilan_no:'P328'}),
+  ee.Feature(ee.Geometry.Point([28.304012,41.197896]),{ilan_no:'P329'}),
+  ee.Feature(ee.Geometry.Point([28.317457,41.189608]),{ilan_no:'P330'}),
+  ee.Feature(ee.Geometry.Point([28.334031,41.17899]),{ilan_no:'P331'}),
+  ee.Feature(ee.Geometry.Point([28.321515,41.173025]),{ilan_no:'P332'}),
+  ee.Feature(ee.Geometry.Point([28.348565,41.230555]),{ilan_no:'P333'}),
+  ee.Feature(ee.Geometry.Point([28.313042,41.198677]),{ilan_no:'P334'}),
+  ee.Feature(ee.Geometry.Point([28.339713,41.187896]),{ilan_no:'P335'}),
+  ee.Feature(ee.Geometry.Point([28.328663,41.17397]),{ilan_no:'P336'}),
+  ee.Feature(ee.Geometry.Point([28.310871,41.156676]),{ilan_no:'P337'})
+]);
+Map.addLayer(points, {color: 'yellow'}, 'İlanlar');
+
+// 3) Sentinel-2 (son yaz-sonbahar, bulut maskeli medyan)
+var start = '2026-06-01', end = '2026-11-30';
+function maskS2(img) {
+  var scl = img.select('SCL');
+  var ok = scl.neq(3).and(scl.neq(8)).and(scl.neq(9)).and(scl.neq(10)).and(scl.neq(11));
+  return img.updateMask(ok).divide(10000).copyProperties(img, ['system:time_start']);
+}
+var s2col = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED')
+  .filterBounds(aoi).filterDate(start, end)
+  .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 20));
+var s2 = s2col.map(maskS2).median().clip(aoi);
+
+// RGB görsel: en az bulutlu tek sahne + tarih notu (rapor için)
+var best = s2col.sort('CLOUDY_PIXEL_PERCENTAGE').first();
+var bestDate = ee.Date(best.get('system:time_start')).format('YYYY-MM-dd');
+print('Sentinel-2 RGB görüntü tarihi:', bestDate);
+var bestDay = ee.Date(best.get('system:time_start'));
+var rgb = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED').filterBounds(aoi)
+  .filterDate(bestDay.advance(-3, 'day'), bestDay.advance(3, 'day')).mosaic().clip(aoi);  // all tiles around that date
+Map.addLayer(rgb, {bands: ['B4','B3','B2'], min: 0, max: 3000}, 'Sentinel-2 RGB');
+
+var ndvi  = s2.normalizedDifference(['B8','B4']).rename('ndvi');
+var ndbi  = s2.normalizedDifference(['B11','B8']).rename('ndbi');
+var mndwi = s2.normalizedDifference(['B3','B11']).rename('mndwi');
+
+// 4) Gece ışıkları (VIIRS, 2025-2026 ortalaması)
+var viirs = ee.ImageCollection('NOAA/VIIRS/DNB/MONTHLY_V1/VCMSLCFG')
+  .filterDate('2025-01-01', '2026-11-30').select('avg_rad').mean().rename('ntl');
+
+// 5) Yükseklik ve eğim (SRTM 30 m)
+var dem = ee.Image('USGS/SRTMGL1_003').rename('elevation');
+var slope = ee.Terrain.slope(dem).rename('slope');
+
+// 6) Arazi örtüsü (ESA WorldCover 10 m): yapılaşma, ağaç, tarım payları (300 m pencere)
+var wc = ee.ImageCollection('ESA/WorldCover/v200').first();
+var win = ee.Kernel.circle(300, 'meters');
+var builtShare = wc.eq(50).reduceNeighborhood(ee.Reducer.mean(), win).rename('built_share');
+var treeShare  = wc.eq(10).reduceNeighborhood(ee.Reducer.mean(), win).rename('tree_share');
+var cropShare  = wc.eq(40).reduceNeighborhood(ee.Reducer.mean(), win).rename('crop_share');
+var landcover  = wc.rename('landcover');
+
+// 7) Yapılaşma değişimi (GHSL built-up surface 2010 -> 2020, m² / 100 m hücre)
+var b2010 = ee.Image('JRC/GHSL/P2023A/GHS_BUILT_S/2010').select('built_surface');
+var b2020 = ee.Image('JRC/GHSL/P2023A/GHS_BUILT_S/2020').select('built_surface');
+var builtChange = b2020.subtract(b2010).rename('built_change');
+
+var stack = ee.Image.cat([ndvi, ndbi, mndwi, viirs, dem, slope,
+  builtShare, treeShare, cropShare, builtChange]).float();
+
+// 8) Nokta çevresinde ortalama (100 m tampon) + nokta altındaki arazi örtüsü sınıfı
+var feats = stack.reduceRegions({
+  collection: points.map(function(f){ return f.buffer(100); }),
+  reducer: ee.Reducer.mean(), scale: 10, tileScale: 4
+});
+feats = landcover.reduceRegions({collection: feats, reducer: ee.Reducer.mode().setOutputs(['landcover']), scale: 10});
+feats = feats.map(function(f){ return f.setGeometry(null); });
+print('Örnek satırlar:', feats.limit(5));
+
+Export.table.toDrive({
+  collection: feats, description: 'gee_features', fileFormat: 'CSV',
+  selectors: ['ilan_no','ndvi','ndbi','mndwi','ntl','elevation','slope',
+              'built_share','tree_share','crop_share','built_change','landcover']
+});
+
+// 9) Backend için raster katmanları (uygulama çalışırken GEE'ye bağlanmamak için)
+var exportImg = function(img, name, scale) {
+  Export.image.toDrive({image: img.clip(aoi).float(), description: name, region: aoi,
+    scale: scale, crs: 'EPSG:32635', maxPixels: 1e10, fileFormat: 'GeoTIFF'});
+};
+exportImg(stack.select(['ndvi','ndbi','mndwi','built_share','tree_share','crop_share']), 'rs_s2_wc_30m', 30);
+exportImg(stack.select(['elevation','slope']), 'rs_dem_30m', 30);
+exportImg(stack.select(['ntl','built_change']), 'rs_ntl_ghsl_100m', 100);
+exportImg(landcover, 'rs_landcover_30m', 30);

@@ -1,0 +1,5 @@
+I=0.1465
+z=6.077
+p=0.0010
+weights=KNN k=8 row-standardised
+variable=log(unit_tl_m2)

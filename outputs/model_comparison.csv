@@ -1,0 +1,4 @@
+model,R2 (log),R2 (TL/m2),RMSE (TL/m2),best params
+XGBoost,0.5083907060186108,0.4174251779763207,1628.7858061441204,"{""n_estimators"": 300, ""max_depth"": 3, ""learning_rate"": 0.03, ""subsample"": 0.8, ""colsample_bytree"": 0.9, ""min_child_weight"": 1}"
+RandomForest,0.4937611557429278,0.4124782837532498,1635.6865494038914,"{""n_estimators"": 600, ""max_depth"": null, ""min_samples_leaf"": 1, ""max_features"": 0.33}"
+LightGBM,0.4832372358200162,0.4264492577002933,1616.1216326545618,"{""n_estimators"": 300, ""num_leaves"": 7, ""learning_rate"": 0.03, ""min_child_samples"": 5, ""subsample"": 0.8, ""subsample_freq"": 1, ""colsample_bytree"": 0.9}"

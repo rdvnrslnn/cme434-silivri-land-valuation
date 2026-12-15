@@ -1,0 +1,1 @@
+Sentinel-2 RGB image date (least-cloudy scene, Jun–Nov 2026): 2026-07-20
