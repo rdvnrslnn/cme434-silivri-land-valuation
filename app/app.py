@@ -19,7 +19,7 @@ st.set_page_config(page_title="Silivri Arsa Değerleme", page_icon="🗺️", la
 def header():
     st.markdown(f"### {C.PROJECT_TITLE}")
     members = " · ".join(f"{n} ({no})" for n, no in C.GROUP_MEMBERS)
-    st.caption(f"{C.COURSE}  |  **Grup:** {members}  |  **Supervisor:** {C.SUPERVISOR}")
+    st.caption(f"{C.COURSE}  |  **Grup:** {members}  |  **Supervisor:** {C.SUPERVISOR}  |  [GitHub]({C.REPO_URL}) · DOI [{C.DOI}](https://doi.org/{C.DOI})")
     st.warning(C.DISCLAIMER, icon="⚠️")
 
 

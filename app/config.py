@@ -9,3 +9,5 @@ GROUP_MEMBERS = [
 DISCLAIMER = ("Bu sistemin sonuçları yalnızca yol gösterici niteliktedir; lisanslı bir değerleme uzmanı "
               "tarafından yapılmış resmi bir ekspertiz/değerleme değildir.")
 FAIR_BAND = 0.15  # ±15 %
+DOI = "10.5281/zenodo.25233912"
+REPO_URL = "https://github.com/rdvnrslnn/cme434-silivri-land-valuation"

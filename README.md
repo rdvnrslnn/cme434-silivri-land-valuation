@@ -1,3 +1,5 @@
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25233912.svg)](https://doi.org/10.5281/zenodo.25233912)
+
 # A GIS and ML-Based Land Parcel Valuation System for Decision Support – Silivri, İstanbul
 
 **Course:** CME434 Geographic Information Systems, Department of Computer Engineering, Karabük University
@@ -12,7 +14,7 @@
 | Ozan Aydoğan | 2210213271 |
 
 **Hosted system:** https://silivri-arsa-degerleme.streamlit.app
-**Zenodo DOI:** _badge will be added_
+**Zenodo DOI:** [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25233912.svg)](https://doi.org/10.5281/zenodo.25233912)
 
 > The results of this system are guidance only and are **not** an official appraisal by a licensed valuation expert.
 
@@ -82,4 +84,4 @@ anonymous IDs (P001…P337); the original IDs and URLs are in the private report
 OpenStreetMap data © OpenStreetMap contributors (ODbL).
 
 ## Citation
-See the Zenodo record (DOI badge above).
+Kılıç, B. C., Arslan, R., & Aydoğan, O. (2026). *A GIS and ML-Based Land Parcel Valuation System for Decision Support – Silivri, İstanbul* (v1.0.0). Zenodo. https://doi.org/10.5281/zenodo.25233912
