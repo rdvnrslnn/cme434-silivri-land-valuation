@@ -7,7 +7,9 @@
 
 | Name | Student number |
 |---|---|
-| _TBD_ | _TBD_ |
+| Başar Can Kılıç | 2310213256 |
+| Rıdvan Arslan | 2210213047 |
+| Ozan Aydoğan | 2210213271 |
 
 **Hosted system:** https://silivri-arsa-degerleme.streamlit.app
 **Zenodo DOI:** _badge will be added_
