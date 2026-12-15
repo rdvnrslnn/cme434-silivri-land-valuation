@@ -1,0 +1,16 @@
+{
+  "title": "A GIS and ML-Based Land Parcel Valuation System for Decision Support – Silivri, İstanbul",
+  "upload_type": "software",
+  "description": "GIS and machine-learning based land value (TL/m²) estimation and web GIS decision-support system for Silivri district, İstanbul. CME434 Geographic Information Systems final project, Department of Computer Engineering, Karabük University. Supervisor: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab.",
+  "creators": [
+    {"name": "Kılıç, Başar Can", "affiliation": "Karabük University"},
+    {"name": "Arslan, Rıdvan", "affiliation": "Karabük University"},
+    {"name": "Aydoğan, Ozan", "affiliation": "Karabük University"}
+  ],
+  "contributors": [
+    {"name": "Abujayyab, Sohaib K. M.", "affiliation": "Karabük University", "type": "Supervisor"}
+  ],
+  "notes": "Supervisor: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab",
+  "keywords": ["GIS", "land valuation", "machine learning", "XGBoost", "Silivri", "Google Earth Engine", "Streamlit"],
+  "license": "MIT"
+}
